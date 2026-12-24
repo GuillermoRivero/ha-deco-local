@@ -1,0 +1,23 @@
+name: Feature request / Propuesta
+description: Suggest a local feature or model / Propón una función local o un modelo
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: "Public issue. Omit private network and account details. / Incidencia pública. Omite datos privados de la red y la cuenta."
+  - type: textarea
+    id: use
+    attributes:
+      label: What would you like to do locally? / ¿Qué te gustaría hacer en local?
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Deco model and firmware, if relevant / Modelo y firmware, si procede
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected behavior / Comportamiento esperado
+    validations:
+      required: true

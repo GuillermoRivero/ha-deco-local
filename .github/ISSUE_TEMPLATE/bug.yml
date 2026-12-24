@@ -1,0 +1,32 @@
+name: Bug report / Error
+description: Report a problem with Deco Local / Comunica un fallo
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Never post credentials, email addresses, SSIDs, QR codes, MACs, IP addresses or raw logs.
+        Esta incidencia es pública. Omite credenciales, correos, SSID, QR, direcciones MAC e IP y registros completos.
+  - type: input
+    id: device
+    attributes:
+      label: Deco model, hardware and firmware / Modelo, hardware y firmware
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Home Assistant Core and Deco Local versions / Versiones
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce / Pasos para reproducirlo
+      description: Include expected and actual behavior / Indica qué esperabas y qué ocurrió.
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Redacted error message / Mensaje de error sin datos privados
