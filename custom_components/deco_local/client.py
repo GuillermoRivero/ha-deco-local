@@ -72,8 +72,19 @@ class Router:
                 from .monitor import Snapshot, read_metrics
 
                 nodes = {}
-                metrics = read_metrics(client, nodes)
-                return Snapshot(guest, metrics, nodes)
+                from .clients import parse_clients
+
+                inventory = {}
+                metrics = read_metrics(client, nodes, inventory)
+                speeds = []
+                if inventory.get("rows"):
+                    try:
+                        speeds = client.get("client_list_speed")["client_list_speed"]
+                    except Exception:
+                        # Some firmware lacks the optional traffic endpoint.
+                        pass
+                clients = parse_clients(inventory.get("rows", []), inventory.get("rooms", {}), speeds)
+                return Snapshot(guest, metrics, nodes, clients)
             return guest
         except AuthenticationException:
             raise LoginError("Authentication rejected") from None

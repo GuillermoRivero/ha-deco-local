@@ -2,13 +2,19 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.3.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.4.0 · Experimental**
 
 [English](README.md) · **Español**
 
 Consulta el estado del router principal y enciende o apaga el WiFi de invitados de un sistema TP-Link Deco desde Home Assistant. Un solo interruptor controla las bandas de 2,4 y 5 GHz y comprueba el estado real tras cada cambio. La integración usa [deco-local](https://github.com/ukbodypilot/deco-local) y TMP para comunicarse con el Deco principal por la red local, sin Alexa ni servicios en la nube para el control.
 
 Proyecto independiente de la comunidad, sin afiliación con TP-Link ni con el proyecto Home Assistant.
+
+## Presencia de dispositivos
+
+Cada MAC conocida tiene una entidad device_tracker opcional. En Deco Local, abre Entidades, muestra las deshabilitadas y activa las que necesites. Los rastreadores anteriores se conservan. La presencia se actualiza en cada consulta al Deco. Solo se indica ausencia si el router confirma la desconexión. Si falta el registro, la entidad queda sin datos. Un móvil con MAC privada rotatoria puede generar varias entradas.
+
+Los atributos incluyen IP, MAC, nombre, red, nodo Deco, banda, señal (dBm) y velocidades de enlace RX/TX (Mbit/s) cuando están disponibles. La consulta opcional client_list_speed añade up_speed y down_speed en las unidades nativas de TMP, que pueden variar según el firmware. Se omiten las lecturas ausentes. Los identificadores pueden quedar en el registro y en el historial de las entidades habilitadas. Protege las copias de seguridad.
 
 ## Nodos de la malla
 

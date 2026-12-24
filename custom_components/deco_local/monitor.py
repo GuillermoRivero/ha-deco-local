@@ -11,6 +11,7 @@ class Snapshot:
     guest: tuple[bool, bool]
     metrics: dict
     nodes: dict = field(default_factory=dict)
+    clients: dict = field(default_factory=dict, repr=False)
 
 
 def _ip(info):
@@ -68,7 +69,7 @@ def _resources(rows, master_id):
     return result
 
 
-def read_metrics(client, mesh=None):
+def read_metrics(client, mesh=None, inventory=None):
     """One local session. Optional endpoints may be absent on older firmware."""
     metrics = {}
     master_id = None
@@ -79,6 +80,11 @@ def read_metrics(client, mesh=None):
         metrics["internet"] = {"online": True, "offline": False}.get(master.get("inet_status"))
         if mesh is not None:
             mesh.update(mesh_nodes(nodes))
+        if inventory is not None:
+            inventory["rooms"] = {
+                n["device_id"]: _text(n.get("nickname")) for n in nodes
+                if isinstance(n, dict) and isinstance(n.get("device_id"), str)
+            }
     except Exception:
         # Never log raw replies. A missing master must not select a satellite.
         pass
@@ -88,7 +94,10 @@ def read_metrics(client, mesh=None):
         ("device_resource_info", lambda data: _resources(data, master_id)),
     ):
         try:
-            metrics.update(parse(client.get(name)))
+            data = client.get(name)
+            metrics.update(parse(data))
+            if inventory is not None and name == "client_list" and isinstance(data.get(name), list):
+                inventory["rows"] = data[name]
         except Exception:
             # Leave only this group unavailable. Never substitute stale values or zeroes.
             continue

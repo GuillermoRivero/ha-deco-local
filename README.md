@@ -2,13 +2,19 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.3.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.4.0 · Experimental**
 
 **English** · [Español](README.es.md)
 
 Monitor the main router and turn guest Wi-Fi on or off on a TP-Link Deco mesh from Home Assistant. One switch controls the 2.4 and 5 GHz guest bands together. The integration checks the router's actual state after each change. It communicates with the main Deco over your LAN using [deco-local](https://github.com/ukbodypilot/deco-local) and TMP. No Alexa or cloud API is used for control.
 
 This is an independent community project, unaffiliated with TP-Link or the Home Assistant project.
+
+## Client presence
+
+Each known MAC gets an optional device_tracker entity. In Deco Local, open Entities, show disabled entities and enable just the devices you want. Existing trackers remain untouched. Presence follows the Deco at the configured polling interval. Explicitly offline devices are away. Missing records are unavailable. A rotating private MAC can create multiple entries for one phone.
+
+Online attributes include IP, MAC, hostname, network, Deco node, band, signal (dBm) and RX/TX link rates (Mbit/s) where supported. The optional client_list_speed read adds up_speed and down_speed in native TMP units, which may vary by firmware. A missing reading is omitted. Client identifiers can appear in the registry and enabled entity history. Keep backups private.
 
 ## Mesh nodes
 
