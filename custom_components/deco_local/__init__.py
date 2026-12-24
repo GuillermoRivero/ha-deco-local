@@ -1,4 +1,4 @@
-"""Deco Local guest Wi-Fi integration."""
+"""Deco Local router and mesh integration."""
 
 import asyncio
 from dataclasses import replace
@@ -49,9 +49,12 @@ class DecoCoordinator(DataUpdateCoordinator):
 
 
 async def async_setup_entry(hass, entry):
+    from .mesh import register_devices
+
     coordinator = DecoCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    register_devices(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

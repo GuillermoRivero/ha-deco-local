@@ -5,10 +5,14 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DOMAIN
+from .mesh import MeshEntity, discover
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([Internet(entry)])
+    discover(entry, async_add_entities, lambda node: [
+        NodeConnectivity(entry, node, metric) for metric in ("mesh_link", "internet")
+    ])
 
 
 class Internet(CoordinatorEntity, BinarySensorEntity):
@@ -28,3 +32,17 @@ class Internet(CoordinatorEntity, BinarySensorEntity):
     @property
     def is_on(self):
         return self.coordinator.data.metrics.get("internet")
+
+
+class NodeConnectivity(MeshEntity, BinarySensorEntity):
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+
+    @property
+    def is_on(self):
+        return self.node.get(self._attr_translation_key)
+
+    @property
+    def extra_state_attributes(self):
+        if self._attr_translation_key == "mesh_link":
+            return {"connection_type": list(self.node.get("links", ()))}
+        return None

@@ -71,7 +71,9 @@ class Router:
             if monitor:
                 from .monitor import Snapshot, read_metrics
 
-                return Snapshot(guest, read_metrics(client))
+                nodes = {}
+                metrics = read_metrics(client, nodes)
+                return Snapshot(guest, metrics, nodes)
             return guest
         except AuthenticationException:
             raise LoginError("Authentication rejected") from None

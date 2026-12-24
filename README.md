@@ -2,13 +2,22 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.2.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.3.0 · Experimental**
 
 **English** · [Español](README.es.md)
 
 Monitor the main router and turn guest Wi-Fi on or off on a TP-Link Deco mesh from Home Assistant. One switch controls the 2.4 and 5 GHz guest bands together. The integration checks the router's actual state after each change. It communicates with the main Deco over your LAN using [deco-local](https://github.com/ukbodypilot/deco-local) and TMP. No Alexa or cloud API is used for control.
 
 This is an independent community project, unaffiliated with TP-Link or the Home Assistant project.
+
+## Mesh nodes
+
+The existing device represents the main Deco and keeps its entities. Each satellite gets a separate device with model, hardware and firmware information and eight entities.
+
+- Mesh link and Internet connectivity are reported separately. The `connection_type` attribute lists the links reported by the Deco.
+- Signal strength in dBm and receive and transmit rates in Mbit/s for 2.4 and 5 GHz. These are inter-node link rates, not live traffic or an Internet speed test.
+
+Discovery reuses the router poll. If a node disappears from the response, its entities become unavailable until it returns. Missing or inactive bands do not report artificial zeroes. Identity survives room and IP changes.
 
 ## Router monitoring
 
@@ -26,7 +35,7 @@ Under **Settings → Devices & services → Deco Local → Configure**, choose a
 
 | Model | Hardware | Firmware | Evidence |
 | --- | --- | --- | --- |
-| Deco X55 | V3 | 1.7.5 | Guest switch tested on Home Assistant 2026.12.3. All 12 monitoring entities read on one router. |
+| Deco X55 | V3 | 1.7.5 | Guest switch tested on Home Assistant 2026.12.3. Telemetry read on a three-node X55 mesh with two wireless satellites. |
 | Other models or firmware | — | — | Untested. Report results with the exact revision. |
 
 The upstream library classifies this write as unverified. Only the guest enable flags are sent. There is no 6 GHz control, built-in timer, QR code or custom voice command in this version.

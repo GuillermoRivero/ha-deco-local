@@ -1,6 +1,8 @@
-"""Normalize router telemetry without keeping client or device identifiers."""
+"""Normalize router telemetry and mesh links from one local session."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from hashlib import sha256
+from math import isfinite
 from ipaddress import IPv4Address
 
 
@@ -8,6 +10,7 @@ from ipaddress import IPv4Address
 class Snapshot:
     guest: tuple[bool, bool]
     metrics: dict
+    nodes: dict = field(default_factory=dict)
 
 
 def _ip(info):
@@ -65,15 +68,17 @@ def _resources(rows, master_id):
     return result
 
 
-def read_metrics(client):
+def read_metrics(client, mesh=None):
     """One local session. Optional endpoints may be absent on older firmware."""
     metrics = {}
     master_id = None
     try:
         nodes = client.get("device_list")["device_list"]
-        master = next((n for n in nodes if n.get("role") == "master"), {})
+        master = next((n for n in nodes if isinstance(n, dict) and n.get("role") == "master"), {})
         master_id = master.get("device_id")
         metrics["internet"] = {"online": True, "offline": False}.get(master.get("inet_status"))
+        if mesh is not None:
+            mesh.update(mesh_nodes(nodes))
     except Exception:
         # Never log raw replies. A missing master must not select a satellite.
         pass
@@ -88,3 +93,75 @@ def read_metrics(client):
             # Leave only this group unavailable. Never substitute stale values or zeroes.
             continue
     return metrics
+
+
+BANDS = {"band2_4": "2_4", "band5": "5"}
+
+
+def _number(value, signal=False):
+    if isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (ValueError, TypeError, OverflowError):
+        return None
+    if not isfinite(number):
+        return None
+    if signal:
+        return number if -127 <= number < 0 else None
+    return number if number > 0 else None
+
+
+def _identifier(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    return sha256(value.encode()).hexdigest()[:24]
+
+
+def _text(value):
+    return value.strip()[:100] if isinstance(value, str) and value.strip() else None
+
+
+def mesh_nodes(rows):
+    """Key satellites by stable identity, independent of order, IP and room."""
+    result = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        role = row.get("role")
+        if role not in ("master", "slave"):
+            continue
+        key = "main" if role == "master" else _identifier(row.get("device_id"))
+        if not key or key in result:
+            continue
+        node = result[key] = {
+            "room": _text(row.get("nickname")),
+            "model": _text(row.get("device_model")),
+            "hardware": _text(row.get("hardware_ver")),
+            "firmware": _text(row.get("software_ver")),
+        }
+        if role == "master":
+            continue
+        parent = _identifier(row.get("parent_device_id"))
+        node["parent"] = parent if parent != key else None
+        node["mesh_link"] = {"connected": True, "disconnected": False}.get(
+            _text(row.get("group_status"))
+        )
+        node["internet"] = {"online": True, "offline": False}.get(
+            _text(row.get("inet_status"))
+        )
+        if node["mesh_link"] is False:
+            node["internet"] = False
+            continue
+        links = row.get("connection_type")
+        if isinstance(links, list):
+            node["links"] = tuple(item for item in links if isinstance(item, str))
+        for band, suffix in BANDS.items():
+            if isinstance(links, list) and band not in links:
+                continue
+            for field, metric in (("signal_strength", "signal"), ("rx_rate_list", "rx"),
+                                  ("tx_rate_list", "tx")):
+                values = row.get(field)
+                if isinstance(values, dict):
+                    node[f"{metric}_{suffix}"] = _number(values.get(band), metric == "signal")
+    return result

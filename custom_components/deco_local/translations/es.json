@@ -40,6 +40,9 @@
     "binary_sensor": {
       "internet": {
         "name": "Internet"
+      },
+      "mesh_link": {
+        "name": "Enlace de malla"
       }
     },
     "sensor": {
@@ -75,6 +78,24 @@
       },
       "other_clients": {
         "name": "Otros clientes"
+      },
+      "signal_2_4": {
+        "name": "Señal 2,4 GHz"
+      },
+      "rx_2_4": {
+        "name": "Recepción 2,4 GHz"
+      },
+      "tx_2_4": {
+        "name": "Transmisión 2,4 GHz"
+      },
+      "signal_5": {
+        "name": "Señal 5 GHz"
+      },
+      "rx_5": {
+        "name": "Recepción 5 GHz"
+      },
+      "tx_5": {
+        "name": "Transmisión 5 GHz"
       }
     }
   },

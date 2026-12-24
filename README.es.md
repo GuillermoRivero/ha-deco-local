@@ -2,13 +2,22 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.2.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.3.0 · Experimental**
 
 [English](README.md) · **Español**
 
 Consulta el estado del router principal y enciende o apaga el WiFi de invitados de un sistema TP-Link Deco desde Home Assistant. Un solo interruptor controla las bandas de 2,4 y 5 GHz y comprueba el estado real tras cada cambio. La integración usa [deco-local](https://github.com/ukbodypilot/deco-local) y TMP para comunicarse con el Deco principal por la red local, sin Alexa ni servicios en la nube para el control.
 
 Proyecto independiente de la comunidad, sin afiliación con TP-Link ni con el proyecto Home Assistant.
+
+## Nodos de la malla
+
+El dispositivo original representa al Deco principal y conserva sus entidades. Cada satélite aparece como un dispositivo adicional con su modelo, hardware, firmware y ocho entidades.
+
+- Enlace de malla y acceso a Internet por separado. El atributo `connection_type` muestra los enlaces que comunica el Deco.
+- Señal en dBm y velocidades de recepción y transmisión en Mbit/s para 2,4 y 5 GHz. Son velocidades del enlace entre nodos, no del tráfico actual ni de la conexión a Internet.
+
+La detección usa la misma consulta del router. Si un nodo desaparece de la respuesta, sus entidades quedan no disponibles hasta que vuelva. Las bandas inactivas o sin datos no muestran ceros ficticios. El identificador es independiente del nombre del nodo y de la IP.
 
 ## Monitorización del router
 
@@ -26,7 +35,7 @@ En **Ajustes → Dispositivos y servicios → Deco Local → Configurar**, elige
 
 | Modelo | Hardware | Firmware | Pruebas |
 | --- | --- | --- | --- |
-| Deco X55 | V3 | 1.7.5 | Interruptor probado en Home Assistant 2026.12.3. Lectura de las 12 entidades de monitorización en un router. |
+| Deco X55 | V3 | 1.7.5 | Interruptor probado en Home Assistant 2026.12.3. Lectura en una malla de tres X55 con dos satélites inalámbricos. |
 | Otros modelos o versiones | — | — | Sin probar. Indica la revisión exacta al compartir resultados. |
 
 La biblioteca clasifica la escritura como experimental. Solo se envían los indicadores de activación de invitados. Esta versión no controla 6 GHz ni incluye temporizador, QR o frases de voz propias.

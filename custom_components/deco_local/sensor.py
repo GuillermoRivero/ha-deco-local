@@ -1,11 +1,12 @@
 """Router and client metrics from the shared TMP snapshot."""
 
-from homeassistant.components.sensor import SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
+from homeassistant.const import PERCENTAGE, SIGNAL_STRENGTH_DECIBELS_MILLIWATT, UnitOfDataRate
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DOMAIN
+from .mesh import MeshEntity, discover
 
 ICONS = {
     "connection_type": "mdi:wan",
@@ -24,6 +25,10 @@ ICONS = {
 
 async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities(RouterSensor(entry, key) for key in ICONS)
+    discover(entry, async_add_entities, lambda node: [
+        LinkSensor(entry, node, f"{kind}_{band}")
+        for band in ("2_4", "5") for kind in ("signal", "rx", "tx")
+    ])
 
 
 class RouterSensor(CoordinatorEntity, SensorEntity):
@@ -47,3 +52,21 @@ class RouterSensor(CoordinatorEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.data.metrics.get(self._attr_translation_key)
+
+
+class LinkSensor(MeshEntity, SensorEntity):
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, entry, key, metric):
+        super().__init__(entry, key, metric)
+        if metric.startswith("signal"):
+            self._attr_device_class = SensorDeviceClass.SIGNAL_STRENGTH
+            self._attr_native_unit_of_measurement = SIGNAL_STRENGTH_DECIBELS_MILLIWATT
+        else:
+            self._attr_device_class = SensorDeviceClass.DATA_RATE
+            self._attr_native_unit_of_measurement = UnitOfDataRate.MEGABITS_PER_SECOND
+            self._attr_icon = "mdi:download" if metric.startswith("rx") else "mdi:upload"
+
+    @property
+    def native_value(self):
+        return self.node.get(self._attr_translation_key)

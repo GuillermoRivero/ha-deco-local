@@ -40,6 +40,9 @@
     "binary_sensor": {
       "internet": {
         "name": "Internet"
+      },
+      "mesh_link": {
+        "name": "Mesh link"
       }
     },
     "sensor": {
@@ -75,6 +78,24 @@
       },
       "other_clients": {
         "name": "Other clients"
+      },
+      "signal_2_4": {
+        "name": "Signal 2.4 GHz"
+      },
+      "rx_2_4": {
+        "name": "Receive rate 2.4 GHz"
+      },
+      "tx_2_4": {
+        "name": "Transmit rate 2.4 GHz"
+      },
+      "signal_5": {
+        "name": "Signal 5 GHz"
+      },
+      "rx_5": {
+        "name": "Receive rate 5 GHz"
+      },
+      "tx_5": {
+        "name": "Transmit rate 5 GHz"
       }
     }
   },
