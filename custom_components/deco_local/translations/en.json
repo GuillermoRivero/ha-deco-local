@@ -36,6 +36,60 @@
       "guest": {
         "name": "Guest Wi-Fi"
       }
+    },
+    "binary_sensor": {
+      "internet": {
+        "name": "Internet"
+      }
+    },
+    "sensor": {
+      "connection_type": {
+        "name": "Connection type"
+      },
+      "wan_ipv4": {
+        "name": "WAN IPv4"
+      },
+      "lan_ipv4": {
+        "name": "LAN IPv4"
+      },
+      "memory_usage": {
+        "name": "Memory usage"
+      },
+      "cpu_usage": {
+        "name": "CPU usage"
+      },
+      "total_clients": {
+        "name": "Connected clients"
+      },
+      "main_clients": {
+        "name": "Main Wi-Fi clients"
+      },
+      "guest_clients": {
+        "name": "Guest Wi-Fi clients"
+      },
+      "wired_clients": {
+        "name": "Wired clients"
+      },
+      "iot_clients": {
+        "name": "IoT clients"
+      },
+      "other_clients": {
+        "name": "Other clients"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Monitoring",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        },
+        "description": "Enter 60 to 3600 seconds. The default is 120."
+      }
+    },
+    "error": {
+      "invalid_interval": "Choose 60 to 3600 seconds."
     }
   }
 }

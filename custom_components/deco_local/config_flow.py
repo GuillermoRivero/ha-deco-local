@@ -3,14 +3,20 @@
 import voluptuous as vol
 
 from homeassistant import config_entries
+from homeassistant.core import callback
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
-from . import DOMAIN
+from . import DEFAULT_INTERVAL, DOMAIN
 from .client import LoginError, Router, RouterError, local_address
 
 
 class DecoFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return DecoOptionsFlow()
 
     async def async_step_user(self, user_input=None):
         return await self._form("user", user_input)
@@ -57,3 +63,22 @@ class DecoFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 schema, {k: values[k] for k in ("host", "email") if k in values}
             ),
         )
+
+
+class DecoOptionsFlow(config_entries.OptionsFlowWithReload):
+    async def async_step_init(self, user_input=None):
+        current = self.config_entry.options.get("scan_interval", DEFAULT_INTERVAL)
+        schema = vol.Schema({
+            vol.Required("scan_interval", default=current): vol.All(
+                vol.Coerce(int), vol.Range(min=60, max=3600)
+            ),
+        })
+        errors = {}
+        if user_input is not None:
+            try:
+                data = schema(user_input)
+            except vol.Invalid:
+                errors["scan_interval"] = "invalid_interval"
+            else:
+                return self.async_create_entry(data=data)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

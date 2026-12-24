@@ -2,22 +2,34 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.1.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.2.0 · Experimental**
 
 **English** · [Español](README.es.md)
 
-Turn guest Wi-Fi on or off on a TP-Link Deco mesh from Home Assistant. One switch controls the 2.4 and 5 GHz guest bands together. The integration checks the router's actual state after each change. It communicates with the main Deco over your LAN using [deco-local](https://github.com/ukbodypilot/deco-local) and TMP. No Alexa or cloud API is used for control.
+Monitor the main router and turn guest Wi-Fi on or off on a TP-Link Deco mesh from Home Assistant. One switch controls the 2.4 and 5 GHz guest bands together. The integration checks the router's actual state after each change. It communicates with the main Deco over your LAN using [deco-local](https://github.com/ukbodypilot/deco-local) and TMP. No Alexa or cloud API is used for control.
 
 This is an independent community project, unaffiliated with TP-Link or the Home Assistant project.
+
+## Router monitoring
+
+Open the Deco Local device to see the guest switch and 12 new entities.
+
+| Group | Data |
+| --- | --- |
+| Connectivity | Internet status reported by the main Deco, connection type, WAN and LAN IPv4 |
+| Resources | Main router CPU and RAM usage (%) |
+| Online clients | Total, main Wi-Fi, guest Wi-Fi, IoT, wired and other |
+
+Under **Settings → Devices & services → Deco Local → Configure**, choose a polling interval from 60 to 3600 seconds (default 120). A poll uses one local TMP session. A missing metric becomes unavailable without zeroing the counts. Wired clients are counted once, even when the router also labels them as main. The WAN address may differ from your public IP behind NAT. IP addresses appear in Home Assistant and may be recorded in history.
 
 ## Compatibility
 
 | Model | Hardware | Firmware | Evidence |
 | --- | --- | --- | --- |
-| Deco X55 | V3 | 1.7.5 | Both bands read through the integration. On and off verified separately with the same TMP client on one router. |
+| Deco X55 | V3 | 1.7.5 | Guest switch tested on Home Assistant 2026.12.3. All 12 monitoring entities read on one router. |
 | Other models or firmware | — | — | Untested. Report results with the exact revision. |
 
-The full Marketplace installation and switch operation inside Home Assistant still need end-to-end testing. The upstream library classifies this write as unverified. Only the guest enable flags are sent. There is no 6 GHz control, built-in timer, QR code or custom voice command in this version.
+The upstream library classifies this write as unverified. Only the guest enable flags are sent. There is no 6 GHz control, built-in timer, QR code or custom voice command in this version.
 
 ## Before you install
 
@@ -40,7 +52,7 @@ For development, copy only [custom_components/deco_local](custom_components/deco
 
 ## Reading the switch
 
-The switch is on if either guest band is active. The attributes `guest_2_4_ghz` and `guest_5_ghz` show each band. If `partial` is true, the bands disagree. Home Assistant polls every two minutes. If a change cannot be confirmed, the switch becomes unavailable. Wait at least two minutes and check the Deco app before retrying. Some firmware temporarily closes TMP after a write.
+The switch is on if either guest band is active. The attributes `guest_2_4_ghz` and `guest_5_ghz` show each band. If `partial` is true, the bands disagree. Home Assistant polls every two minutes by default. If a change cannot be confirmed, the switch becomes unavailable. Wait at least two minutes and check the Deco app before retrying. Some firmware temporarily closes TMP after a write.
 
 You can keep your existing device trackers. Avoid overlapping writes from other integrations. Removing Deco Local does not turn off guest Wi-Fi.
 

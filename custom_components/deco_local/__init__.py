@@ -1,6 +1,7 @@
 """Deco Local guest Wi-Fi integration."""
 
 import asyncio
+from dataclasses import replace
 from datetime import timedelta
 import logging
 
@@ -11,21 +12,23 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .client import LoginError, Router, RouterError
 
 DOMAIN = "deco_local"
-PLATFORMS = [Platform.SWITCH]
+PLATFORMS = [Platform.SWITCH, Platform.SENSOR, Platform.BINARY_SENSOR]
+DEFAULT_INTERVAL = 120
 
 
 class DecoCoordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry):
         super().__init__(
             hass, logging.getLogger(__name__), name=DOMAIN, config_entry=entry,
-            update_interval=timedelta(seconds=120), always_update=False,
+            update_interval=timedelta(seconds=entry.options.get("scan_interval", DEFAULT_INTERVAL)),
+            always_update=False,
         )
         self.router = Router(**entry.data)
         self.lock = asyncio.Lock()
 
     async def _run(self, target=None):
         try:
-            return await self.hass.async_add_executor_job(self.router.run, target)
+            return await self.hass.async_add_executor_job(self.router.run, target, target is None)
         except LoginError:
             raise ConfigEntryAuthFailed("Deco login failed") from None
         except RouterError:
@@ -42,7 +45,7 @@ class DecoCoordinator(DataUpdateCoordinator):
             except (UpdateFailed, ConfigEntryAuthFailed) as err:
                 self.async_set_update_error(err)
                 raise HomeAssistantError("Deco could not confirm the change") from None
-            self.async_set_updated_data(state)
+            self.async_set_updated_data(replace(self.data, guest=state))
 
 
 async def async_setup_entry(hass, entry):

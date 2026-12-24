@@ -25,11 +25,11 @@ class GuestSwitch(CoordinatorEntity, SwitchEntity):
 
     @property
     def is_on(self):
-        return any(self.coordinator.data)
+        return any(self.coordinator.data.guest)
 
     @property
     def extra_state_attributes(self):
-        low, high = self.coordinator.data
+        low, high = self.coordinator.data.guest
         return {"guest_2_4_ghz": low, "guest_5_ghz": high, "partial": low != high}
 
     async def async_turn_on(self, **kwargs):

@@ -2,22 +2,34 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.1.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.2.0 · Experimental**
 
 [English](README.md) · **Español**
 
-Enciende o apaga el WiFi de invitados de un sistema TP-Link Deco desde Home Assistant. Un solo interruptor controla las bandas de 2,4 y 5 GHz y comprueba el estado real tras cada cambio. La integración usa [deco-local](https://github.com/ukbodypilot/deco-local) y TMP para comunicarse con el Deco principal por la red local, sin Alexa ni servicios en la nube para el control.
+Consulta el estado del router principal y enciende o apaga el WiFi de invitados de un sistema TP-Link Deco desde Home Assistant. Un solo interruptor controla las bandas de 2,4 y 5 GHz y comprueba el estado real tras cada cambio. La integración usa [deco-local](https://github.com/ukbodypilot/deco-local) y TMP para comunicarse con el Deco principal por la red local, sin Alexa ni servicios en la nube para el control.
 
 Proyecto independiente de la comunidad, sin afiliación con TP-Link ni con el proyecto Home Assistant.
+
+## Monitorización del router
+
+Abre el dispositivo Deco Local para ver el interruptor de invitados y 12 entidades nuevas.
+
+| Grupo | Datos |
+| --- | --- |
+| Conectividad | Estado de Internet según el Deco principal, tipo de conexión, IPv4 WAN y LAN |
+| Recursos | Uso de CPU y RAM del router principal (%) |
+| Clientes conectados | Total, WiFi principal, invitados, IoT, cable y otros |
+
+En **Ajustes → Dispositivos y servicios → Deco Local → Configurar**, elige un intervalo de 60 a 3600 segundos (120 por defecto). Cada consulta usa una sesión TMP local. Si falta un dato, se marca como no disponible sin poner los recuentos a cero. Cada cliente por cable se cuenta una sola vez, aunque también figure en la red principal. Con NAT, la IP WAN puede ser distinta de la IP pública. Las direcciones IP se muestran en Home Assistant y pueden quedar en el historial.
 
 ## Compatibilidad
 
 | Modelo | Hardware | Firmware | Pruebas |
 | --- | --- | --- | --- |
-| Deco X55 | V3 | 1.7.5 | Lectura de ambas bandas desde la integración. Encendido y apagado verificados por separado con el mismo cliente TMP en un router. |
+| Deco X55 | V3 | 1.7.5 | Interruptor probado en Home Assistant 2026.12.3. Lectura de las 12 entidades de monitorización en un router. |
 | Otros modelos o versiones | — | — | Sin probar. Indica la revisión exacta al compartir resultados. |
 
-Falta probar de principio a fin la instalación desde Marketplace y el interruptor dentro de Home Assistant. La biblioteca clasifica la escritura como experimental. Solo se envían los indicadores de activación de invitados. Esta versión no controla 6 GHz ni incluye temporizador, QR o frases de voz propias.
+La biblioteca clasifica la escritura como experimental. Solo se envían los indicadores de activación de invitados. Esta versión no controla 6 GHz ni incluye temporizador, QR o frases de voz propias.
 
 ## Antes de instalar
 
@@ -40,7 +52,7 @@ Para desarrollo, copia solo [custom_components/deco_local](custom_components/dec
 
 ## Cómo interpretar el interruptor
 
-El interruptor aparece encendido si al menos una banda de invitados está activa. Los atributos `guest_2_4_ghz` y `guest_5_ghz` muestran cada banda. Si `partial` vale `true`, solo una está activa. Home Assistant consulta el estado cada dos minutos. Si no puede confirmar un cambio, el interruptor pasa a no disponible. Espera al menos dos minutos y comprueba la app Deco antes de repetir la orden. Algunos firmwares cierran temporalmente el acceso TMP tras un cambio.
+El interruptor aparece encendido si al menos una banda de invitados está activa. Los atributos `guest_2_4_ghz` y `guest_5_ghz` muestran cada banda. Si `partial` vale `true`, solo una está activa. Por defecto, Home Assistant consulta el estado cada dos minutos. Si no puede confirmar un cambio, el interruptor pasa a no disponible. Espera al menos dos minutos y comprueba la app Deco antes de repetir la orden. Algunos firmwares cierran temporalmente el acceso TMP tras un cambio.
 
 Puedes conservar los rastreadores de dispositivos actuales. Evita las escrituras simultáneas desde otras integraciones. Eliminar Deco Local no apaga la red de invitados.
 

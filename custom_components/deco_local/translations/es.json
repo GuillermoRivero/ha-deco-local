@@ -36,6 +36,60 @@
       "guest": {
         "name": "WiFi de invitados"
       }
+    },
+    "binary_sensor": {
+      "internet": {
+        "name": "Internet"
+      }
+    },
+    "sensor": {
+      "connection_type": {
+        "name": "Tipo de conexión"
+      },
+      "wan_ipv4": {
+        "name": "IPv4 WAN"
+      },
+      "lan_ipv4": {
+        "name": "IPv4 LAN"
+      },
+      "memory_usage": {
+        "name": "Uso de RAM"
+      },
+      "cpu_usage": {
+        "name": "Uso de CPU"
+      },
+      "total_clients": {
+        "name": "Clientes conectados"
+      },
+      "main_clients": {
+        "name": "Clientes WiFi principal"
+      },
+      "guest_clients": {
+        "name": "Clientes WiFi invitados"
+      },
+      "wired_clients": {
+        "name": "Clientes por cable"
+      },
+      "iot_clients": {
+        "name": "Clientes IoT"
+      },
+      "other_clients": {
+        "name": "Otros clientes"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Monitorización",
+        "data": {
+          "scan_interval": "Intervalo de actualización (segundos)"
+        },
+        "description": "De 60 a 3600 segundos. El valor inicial es 120."
+      }
+    },
+    "error": {
+      "invalid_interval": "Elige entre 60 y 3600 segundos."
     }
   }
 }

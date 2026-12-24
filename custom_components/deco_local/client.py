@@ -60,14 +60,19 @@ class Router:
     email: str = field(repr=False)
     password: str = field(repr=False)
 
-    def run(self, target=None):
+    def run(self, target=None, monitor=False):
         from deco_local.tmp import DecoClient
         from paramiko import AuthenticationException
 
         client = DecoClient(local_address(self.host), self.email, self.password, timeout=6)
         try:
             client.connect(attempts=1)
-            return exchange(client, target)
+            guest = exchange(client, target)
+            if monitor:
+                from .monitor import Snapshot, read_metrics
+
+                return Snapshot(guest, read_metrics(client))
+            return guest
         except AuthenticationException:
             raise LoginError("Authentication rejected") from None
         except Exception:
