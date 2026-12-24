@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Deco Local",
+        "description": "Usa la IP privada del Deco principal y la cuenta TP-Link del propietario. La conexión es local.",
+        "data": {
+          "host": "IP del Deco principal",
+          "email": "TP-Link ID",
+          "password": "Contraseña"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Deco Local",
+        "description": "Usa la IP privada del Deco principal y la cuenta TP-Link del propietario. La conexión es local.",
+        "data": {
+          "host": "IP del Deco principal",
+          "email": "TP-Link ID",
+          "password": "Contraseña"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Usa una dirección IPv4 privada.",
+      "invalid_auth": "Revisa la cuenta del propietario.",
+      "cannot_connect": "No se pudo leer el Deco por TMP. Espera dos minutos y vuelve a intentarlo."
+    },
+    "abort": {
+      "already_configured": "Este Deco ya está configurado.",
+      "reauth_successful": "Cuenta actualizada.",
+      "unique_id_mismatch": "La IP debe coincidir con la original."
+    }
+  },
+  "entity": {
+    "switch": {
+      "guest": {
+        "name": "WiFi de invitados"
+      }
+    }
+  }
+}

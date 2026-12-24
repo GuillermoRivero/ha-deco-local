@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Deco Local",
+        "description": "Enter the main Deco’s private IPv4 address and owner TP-Link ID. The connection stays on your LAN.",
+        "data": {
+          "host": "Main Deco IP",
+          "email": "TP-Link ID",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Deco Local",
+        "description": "Enter the main Deco’s private IPv4 address and owner TP-Link ID. The connection stays on your LAN.",
+        "data": {
+          "host": "Main Deco IP",
+          "email": "TP-Link ID",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Use a private IPv4 address.",
+      "invalid_auth": "Check the owner credentials.",
+      "cannot_connect": "Could not read the Deco over TMP. Wait two minutes and try again."
+    },
+    "abort": {
+      "already_configured": "Deco already configured.",
+      "reauth_successful": "Account updated.",
+      "unique_id_mismatch": "Use the original IP address."
+    }
+  },
+  "entity": {
+    "switch": {
+      "guest": {
+        "name": "Guest Wi-Fi"
+      }
+    }
+  }
+}
