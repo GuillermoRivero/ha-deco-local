@@ -1,0 +1,49 @@
+<p align="center"><img src="custom_components/deco_local/brand/icon.png" width="104" height="104" alt="Deco Local"></p>
+
+# Deco Local
+
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.1.0 · Experimental**
+
+[English](README.md) · **Español**
+
+Enciende o apaga el WiFi de invitados de un sistema TP-Link Deco desde Home Assistant. Un solo interruptor controla las bandas de 2,4 y 5 GHz y comprueba el estado real tras cada cambio. La integración usa [deco-local](https://github.com/ukbodypilot/deco-local) y TMP para comunicarse con el Deco principal por la red local, sin Alexa ni servicios en la nube para el control.
+
+Proyecto independiente de la comunidad, sin afiliación con TP-Link ni con el proyecto Home Assistant.
+
+## Compatibilidad
+
+| Modelo | Hardware | Firmware | Pruebas |
+| --- | --- | --- | --- |
+| Deco X55 | V3 | 1.7.5 | Lectura de ambas bandas desde la integración. Encendido y apagado verificados por separado con el mismo cliente TMP en un router. |
+| Otros modelos o versiones | — | — | Sin probar. Indica la revisión exacta al compartir resultados. |
+
+Falta probar de principio a fin la instalación desde Marketplace y el interruptor dentro de Home Assistant. La biblioteca clasifica la escritura como experimental. Solo se envían los indicadores de activación de invitados. Esta versión no controla 6 GHz ni incluye temporizador, QR o frases de voz propias.
+
+## Antes de instalar
+
+- Necesitas Home Assistant Core 2026.12.0 o posterior, una red de invitados ya configurada y acceso al Deco principal mediante TMP sobre SSH (TCP 20001).
+- **Usa una red local de confianza.** El cliente no verifica la clave SSH del router. Confirma la dirección del Deco principal antes de introducir el correo y la contraseña de la cuenta TP-Link propietaria. Protege la configuración de Home Assistant y sus copias de seguridad, que contienen esas credenciales.
+- La instalación y las actualizaciones pueden descargar software desde GitHub y PyPI. El control es local. Falta comprobar el funcionamiento con Internet desconectado.
+
+## Instalación desde Marketplace
+
+[![Abrir Deco Local en el Marketplace de Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=GuillermoRivero&repository=ha-deco-local&category=integration)
+
+El repositorio se añade por enlace, fuera del catálogo predeterminado. El botón abre tu instancia de Home Assistant. También puedes añadirlo manualmente.
+
+1. Abre **Ajustes → Marketplace → Añadir desde enlace**. Vincula GitHub si te lo solicita.
+2. Pega `https://github.com/GuillermoRivero/ha-deco-local` y selecciona **Integración** si te pide el tipo. Pulsa **Añadir**, abre **Deco Local** e instálalo. Reinicia Home Assistant si lo solicita.
+3. Ve a **Ajustes → Dispositivos y servicios → Añadir integración → Deco Local**. Introduce la IPv4 privada del Deco principal y las credenciales de la cuenta propietaria.
+4. Compara el interruptor con la app Deco antes de usarlo. **Al apagarlo se desconectan los invitados.** Haz la primera prueba cuando nadie necesite esa red.
+
+Para desarrollo, copia solo [custom_components/deco_local](custom_components/deco_local) dentro de la configuración de Home Assistant en `custom_components/deco_local`, reinicia y continúa en el paso 3.
+
+## Cómo interpretar el interruptor
+
+El interruptor aparece encendido si al menos una banda de invitados está activa. Los atributos `guest_2_4_ghz` y `guest_5_ghz` muestran cada banda. Si `partial` vale `true`, solo una está activa. Home Assistant consulta el estado cada dos minutos. Si no puede confirmar un cambio, el interruptor pasa a no disponible. Espera al menos dos minutos y comprueba la app Deco antes de repetir la orden. Algunos firmwares cierran temporalmente el acceso TMP tras un cambio.
+
+Puedes conservar los rastreadores de dispositivos actuales. Evita las escrituras simultáneas desde otras integraciones. Eliminar Deco Local no apaga la red de invitados.
+
+## Colaborar
+
+Ejecuta `python -m unittest discover -s tests -v` desde la raíz del repositorio. Las pruebas usan respuestas simuladas y no necesitan credenciales ni red. [Comunica un fallo o propón una mejora](https://github.com/GuillermoRivero/ha-deco-local/issues/new/choose) en español o inglés. No publiques credenciales, identificadores de red, códigos QR ni registros sin revisar.

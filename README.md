@@ -1,31 +1,49 @@
+<p align="center"><img src="custom_components/deco_local/brand/icon.png" width="104" height="104" alt="Deco Local"></p>
+
 # Deco Local
 
-Integración experimental de Home Assistant para gestionar la red de invitados del TP-Link Deco X55 V3 desde la LAN. Versión 0.1.0.
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.1.0 · Experimental**
 
-## Funciones
+**English** · [Español](README.es.md)
 
-- Interruptor conjunto de 2,4 y 5 GHz. Si solo una banda está activa, el interruptor permanece encendido y el atributo `partial` lo indica.
-- Consulta cada dos minutos y comprobación tras cada cambio. Si la lectura falla, la entidad pasa a no disponible.
-- Configuración en español e inglés. Puede convivir con TP-Link Router.
+Turn guest Wi-Fi on or off on a TP-Link Deco mesh from Home Assistant. One switch controls the 2.4 and 5 GHz guest bands together. The integration checks the router's actual state after each change. It communicates with the main Deco over your LAN using [deco-local](https://github.com/ukbodypilot/deco-local) and TMP. No Alexa or cloud API is used for control.
 
-## Instalación de desarrollo
+This is an independent community project, unaffiliated with TP-Link or the Home Assistant project.
 
-1. Copia `custom_components/deco_local` en la carpeta `custom_components` de la configuración de Home Assistant y reinicia Home Assistant.
-2. En Ajustes → Dispositivos y servicios → Añadir integración, selecciona Deco Local.
-3. Introduce la IPv4 privada del Deco principal y el correo y la contraseña de la cuenta TP-Link propietaria. Reserva esa IP en tu red.
+## Compatibility
 
-La instalación puede descargar dependencias. El control usa [deco-local](https://github.com/ukbodypilot/deco-local) 1.1.0 mediante TMP en la red local. El cliente no verifica la identidad SSH del equipo. Úsalo solo en una LAN de confianza. Protege la configuración de Home Assistant y sus copias de seguridad, que contienen las credenciales.
+| Model | Hardware | Firmware | Evidence |
+| --- | --- | --- | --- |
+| Deco X55 | V3 | 1.7.5 | Both bands read through the integration. On and off verified separately with the same TMP client on one router. |
+| Other models or firmware | — | — | Untested. Report results with the exact revision. |
 
-## Límites
+The full Marketplace installation and switch operation inside Home Assistant still need end-to-end testing. The upstream library classifies this write as unverified. Only the guest enable flags are sent. There is no 6 GHz control, built-in timer, QR code or custom voice command in this version.
 
-El cliente considera experimental la escritura de invitados. La prueba previa en X55 V3 con firmware 1.7.5 verificó ambos sentidos. Otros modelos o versiones pueden comportarse de forma distinta. Al apagar se desconectan los invitados. Tras un cambio, el Deco puede tardar varios minutos en aceptar otra sesión. Comprueba el estado antes de repetir una orden.
+## Before you install
 
-La versión inicial no incluye temporizador, QR dinámico ni frases de Assist. Mantén la integración anterior para seguimiento de dispositivos y métricas de la malla. No se ha publicado una versión en Marketplace.
+- Requires Home Assistant Core 2026.12.0 or later, a configured guest network and a reachable main Deco with TMP over SSH (TCP 20001).
+- **Use a trusted LAN.** The client does not verify the router's SSH host key. Confirm the main Deco's address before entering the owner's TP-Link ID and password. Protect your Home Assistant configuration and backups, which contain these credentials.
+- Installation and updates may download software from GitHub and PyPI. The router control path is local. Operation during a WAN outage has not yet been tested.
 
-## Pruebas sin router
+## Install from Marketplace
 
-```sh
-python -m unittest discover -s tests -v
-```
+[![Open Deco Local in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=GuillermoRivero&repository=ha-deco-local&category=integration)
 
-Antes de distribuir, validar la instalación desde Marketplace y la recuperación tras una pérdida de conexión. Probar los cambios de red únicamente en una ventana de mantenimiento.
+This repository is available by link, outside the default catalog. The button opens your own Home Assistant instance. You can also add it manually.
+
+1. Open **Settings → Marketplace → Add from link**. Connect GitHub if prompted.
+2. Paste `https://github.com/GuillermoRivero/ha-deco-local` and choose **Integration** if prompted. Select **Add**, open **Deco Local** and install it. Restart Home Assistant if requested.
+3. Go to **Settings → Devices & services → Add integration → Deco Local**. Enter the private IPv4 address of the main Deco and the owner's credentials.
+4. Check the switch against the Deco app before using it. **Turning it off disconnects guests.** Schedule a first test when nobody needs the guest network.
+
+For development, copy only [custom_components/deco_local](custom_components/deco_local) into the Home Assistant configuration directory under `custom_components/deco_local`, restart and continue at step 3.
+
+## Reading the switch
+
+The switch is on if either guest band is active. The attributes `guest_2_4_ghz` and `guest_5_ghz` show each band. If `partial` is true, the bands disagree. Home Assistant polls every two minutes. If a change cannot be confirmed, the switch becomes unavailable. Wait at least two minutes and check the Deco app before retrying. Some firmware temporarily closes TMP after a write.
+
+You can keep your existing device trackers. Avoid overlapping writes from other integrations. Removing Deco Local does not turn off guest Wi-Fi.
+
+## Contribute
+
+Run `python -m unittest discover -s tests -v` from the repository root. Tests use simulated responses and need no credentials or network. [Report a bug or suggest a feature](https://github.com/GuillermoRivero/ha-deco-local/issues/new/choose) in English or Spanish. Never post credentials, network identifiers, QR codes or unredacted logs.
