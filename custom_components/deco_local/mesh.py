@@ -108,3 +108,46 @@ class MeshEntity(CoordinatorEntity):
     @property
     def available(self):
         return super().available and self.node.get(self._attr_translation_key) is not None
+
+
+@callback
+def discover_inventory(entry, add, factory, *, clients=False):
+    """Discover current and future devices without an extra poll."""
+    coordinator = entry.runtime_data
+    known = set()
+
+    @callback
+    def sync():
+        if not coordinator.last_update_success:
+            return
+        inventory = coordinator.data.clients if clients else coordinator.data.nodes
+        new = inventory.keys() - known
+        if new:
+            add([entity for key in sorted(new) for entity in factory(key)])
+            known.update(new)
+
+    sync()
+    entry.async_on_unload(coordinator.async_add_listener(sync))
+
+
+class ClientEntity(CoordinatorEntity):
+    _attr_has_entity_name = True
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, entry, mac, key):
+        super().__init__(entry.runtime_data)
+        self.mac = mac
+        self._attr_translation_key = key
+        self._attr_unique_id = f"{entry.entry_id}_client_{mac.replace(':', '')}_{key}"
+        self._attr_device_info = dr.DeviceInfo(
+            connections={(dr.CONNECTION_NETWORK_MAC, mac)},
+            name=self.client.get("name") or f"Deco {mac[-8:]}",
+        )
+
+    @property
+    def client(self):
+        return self.coordinator.data.clients.get(self.mac, {})
+
+    @property
+    def available(self):
+        return super().available and self.client.get(self._attr_translation_key) is not None

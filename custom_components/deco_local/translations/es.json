@@ -47,6 +47,12 @@
       },
       "guest_5": {
         "name": "WiFi de invitados 5 GHz"
+      },
+      "blocked": {
+        "name": "Bloquear acceso a la red"
+      },
+      "priority": {
+        "name": "Prioridad alta"
       }
     },
     "binary_sensor": {
@@ -55,6 +61,15 @@
       },
       "mesh_link": {
         "name": "Enlace de malla"
+      },
+      "qos": {
+        "name": "QoS"
+      },
+      "led": {
+        "name": "LED activo"
+      },
+      "saturated": {
+        "name": "Saturación estimada"
       }
     },
     "sensor": {
@@ -108,6 +123,45 @@
       },
       "tx_5": {
         "name": "Transmisión 5 GHz"
+      },
+      "uptime": {
+        "name": "Tiempo encendido del router"
+      },
+      "reserved": {
+        "name": "Reservas de IP"
+      },
+      "blocked": {
+        "name": "Dispositivos bloqueados"
+      },
+      "total_up": {
+        "name": "Subida de clientes"
+      },
+      "total_down": {
+        "name": "Descarga de clientes"
+      },
+      "up_limit": {
+        "name": "Límite de subida QoS"
+      },
+      "down_limit": {
+        "name": "Límite de descarga QoS"
+      },
+      "up_load": {
+        "name": "Uso de subida"
+      },
+      "down_load": {
+        "name": "Uso de descarga"
+      },
+      "daily": {
+        "name": "Tráfico diario estimado"
+      },
+      "monthly": {
+        "name": "Tráfico mensual estimado"
+      },
+      "up_speed": {
+        "name": "Velocidad de subida"
+      },
+      "down_speed": {
+        "name": "Velocidad de descarga"
       }
     },
     "button": {
@@ -126,13 +180,15 @@
       "init": {
         "title": "Monitorización",
         "data": {
-          "scan_interval": "Intervalo de actualización (segundos)"
+          "scan_interval": "Intervalo de actualización (segundos)",
+          "saturation_threshold": "Umbral de saturación (%)"
         },
         "description": "De 60 a 3600 segundos. El valor inicial es 120."
       }
     },
     "error": {
-      "invalid_interval": "Elige entre 60 y 3600 segundos."
+      "invalid_interval": "Elige entre 60 y 3600 segundos.",
+      "invalid_threshold": "Elige entre 1 y 100 %."
     }
   }
 }

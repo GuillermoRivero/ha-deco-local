@@ -2,13 +2,22 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.5.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.7.0 · Experimental**
 
 **English** · [Español](README.es.md)
 
 Monitor the main router and turn guest Wi-Fi on or off on a TP-Link Deco mesh from Home Assistant. One switch controls the 2.4 and 5 GHz guest bands together. The integration checks the router's actual state after each change. It communicates with the main Deco over your LAN using [deco-local](https://github.com/ukbodypilot/deco-local) and TMP. No Alexa or cloud API is used for control.
 
 This is an independent community project, unaffiliated with TP-Link or the Home Assistant project.
+
+## Traffic and client controls
+
+The main device shows uptime, LED and night schedule, blocked devices, DHCP reservations, QoS configuration, client traffic totals and estimated daily and monthly usage. Each Deco, including new satellites, has two rate sensors. Client devices offer optional upload/download sensors and two optional switches. Find the device under **Deco Local → Entities**, show disabled entities and enable only the controls you need.
+
+- **Block network access** disconnects the selected MAC. Turn it off to unblock. Requires block-list mode to add a block. Home Assistant and the Deco nodes are protected. Keep another way to reach the router. A changing private MAC can evade a block.
+- **High priority** requests continuous QoS priority until turned off. Set bandwidth in the Deco app first. The integration leaves global QoS, limits and access mode unchanged. The controls use [local TMP client operations](https://github.com/averagenative/deco-local/blob/main/docs/WRITES.md). These writes have been simulated only. Check the router after a change.
+- **Estimated saturation** turns on when upload or download reaches the configured percentage of its QoS limit for two consecutive samples (default 85%). The attributes show the leading clients in each direction. Configure the threshold under integration options. No bandwidth limits means no saturation reading. The sensor does not send notifications or change priorities.
+- Client rates are sampled in KB/s. Totals sum online clients, excluding incomplete samples. Usage integrates adjacent upload and download samples at local calendar boundaries, skips large gaps and persists totals. These estimates can include LAN traffic and miss short bursts. They cannot measure the current capacity of a variable-rate WAN. Device names, MACs and IPs may appear in attributes and history.
 
 ## Band controls and recovery
 
@@ -24,7 +33,7 @@ Each Deco also gets a LAN presence tracker on its existing device. A reachable m
 
 Each known MAC gets an optional device_tracker entity. In Deco Local, open Entities, show disabled entities and enable just the devices you want. Existing trackers remain untouched. Presence follows the Deco at the configured polling interval. Explicitly offline devices are away. Missing records are unavailable. A rotating private MAC can create multiple entries for one phone.
 
-Online attributes include IP, MAC, hostname, network, Deco node, band, signal (dBm) and RX/TX link rates (Mbit/s) where supported. The optional client_list_speed read adds up_speed and down_speed in native TMP units, which may vary by firmware. A missing reading is omitted. Client identifiers can appear in the registry and enabled entity history. Keep backups private.
+Online attributes include IP, MAC, hostname, network, Deco node, band, signal (dBm) and RX/TX link rates (Mbit/s) where supported. The optional client_list_speed read adds up_speed and down_speed in native TMP units (interpreted as KB/s). A missing reading is omitted. Client identifiers can appear in the registry and enabled entity history. Keep backups private.
 
 ## Mesh nodes
 

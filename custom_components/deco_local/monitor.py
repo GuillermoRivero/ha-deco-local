@@ -9,7 +9,7 @@ from ipaddress import IPv4Address
 @dataclass(frozen=True)
 class Snapshot:
     guest: tuple[bool, bool]
-    metrics: dict
+    metrics: dict = field(repr=False)
     nodes: dict = field(default_factory=dict, repr=False)
     clients: dict = field(default_factory=dict, repr=False)
     host: tuple[bool, bool] | None = None
@@ -82,6 +82,8 @@ def read_metrics(client, mesh=None, inventory=None):
         if mesh is not None:
             mesh.update(mesh_nodes(nodes))
         if inventory is not None:
+            inventory["master"] = master_id
+            inventory["runtime"] = master.get("runtime")
             inventory["rooms"] = {
                 n["device_id"]: _text(n.get("nickname")) for n in nodes
                 if isinstance(n, dict) and isinstance(n.get("device_id"), str)

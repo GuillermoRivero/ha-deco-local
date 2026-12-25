@@ -2,13 +2,22 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.5.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.7.0 · Experimental**
 
 [English](README.md) · **Español**
 
 Consulta el estado del router principal y enciende o apaga el WiFi de invitados de un sistema TP-Link Deco desde Home Assistant. Un solo interruptor controla las bandas de 2,4 y 5 GHz y comprueba el estado real tras cada cambio. La integración usa [deco-local](https://github.com/ukbodypilot/deco-local) y TMP para comunicarse con el Deco principal por la red local, sin Alexa ni servicios en la nube para el control.
 
 Proyecto independiente de la comunidad, sin afiliación con TP-Link ni con el proyecto Home Assistant.
+
+## Tráfico y control de dispositivos
+
+El Deco principal muestra tiempo encendido, LED y horario nocturno, dispositivos bloqueados, reservas DHCP, configuración de QoS, tráfico de clientes y consumo estimado diario y mensual. Cada Deco, incluidos los nuevos satélites, tiene dos sensores de velocidad. Para un cliente concreto, abre **Deco Local → Entidades**, muestra las deshabilitadas y habilita los sensores de subida y descarga o los interruptores que necesites.
+
+- **Bloquear acceso a la red** desconecta la MAC elegida. Apaga el interruptor para desbloquear. Solo se permite añadir bloqueos en modo lista de bloqueo. Se protege a Home Assistant y a los propios Deco. Conserva otra vía de acceso al router. Una MAC privada rotatoria puede eludir el bloqueo.
+- **Prioridad alta** solicita prioridad continua hasta desactivarla. Configura primero el ancho de banda en la app Deco. La integración conserva el modo de acceso, los límites y la configuración general de QoS. Los controles usan [operaciones TMP locales](https://github.com/averagenative/deco-local/blob/main/docs/WRITES.md). Las escrituras solo se han probado en simulación. Comprueba el resultado en el router.
+- **Saturación estimada** se activa cuando la subida o la descarga alcanza el porcentaje configurado de su límite QoS en dos muestras consecutivas. El umbral inicial del 85 % se ajusta en las opciones. Los atributos muestran los clientes con más tráfico por sentido. Sin límites de referencia, el sensor queda sin datos. No envía notificaciones ni cambia prioridades.
+- Las velocidades de clientes se muestrean en KB/s. Los totales suman clientes conectados y omiten muestras incompletas. El consumo integra muestras consecutivas de subida y descarga, conserva los acumulados entre reinicios y cambia de día y mes en hora local. Se omiten intervalos largos sin datos. Puede incluir tráfico local y perder picos breves. No mide la capacidad instantánea de una conexión variable. Los nombres, las MAC y las IP pueden quedar en los atributos y en el historial.
 
 ## Control por banda y recuperación
 
@@ -24,7 +33,7 @@ Cada Deco incorpora un rastreador de presencia en la red local. El principal pue
 
 Cada MAC conocida tiene una entidad device_tracker opcional. En Deco Local, abre Entidades, muestra las deshabilitadas y activa las que necesites. Los rastreadores anteriores se conservan. La presencia se actualiza en cada consulta al Deco. Solo se indica ausencia si el router confirma la desconexión. Si falta el registro, la entidad queda sin datos. Un móvil con MAC privada rotatoria puede generar varias entradas.
 
-Los atributos incluyen IP, MAC, nombre, red, nodo Deco, banda, señal (dBm) y velocidades de enlace RX/TX (Mbit/s) cuando están disponibles. La consulta opcional client_list_speed añade up_speed y down_speed en las unidades nativas de TMP, que pueden variar según el firmware. Se omiten las lecturas ausentes. Los identificadores pueden quedar en el registro y en el historial de las entidades habilitadas. Protege las copias de seguridad.
+Los atributos incluyen IP, MAC, nombre, red, nodo Deco, banda, señal (dBm) y velocidades de enlace RX/TX (Mbit/s) cuando están disponibles. La consulta opcional client_list_speed añade up_speed y down_speed en unidades nativas de TMP (interpretadas como KB/s). Se omiten las lecturas ausentes. Los identificadores pueden quedar en el registro y en el historial de las entidades habilitadas. Protege las copias de seguridad.
 
 ## Nodos de la malla
 

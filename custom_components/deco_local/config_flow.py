@@ -72,13 +72,18 @@ class DecoOptionsFlow(config_entries.OptionsFlowWithReload):
             vol.Required("scan_interval", default=current): vol.All(
                 vol.Coerce(int), vol.Range(min=60, max=3600)
             ),
+            vol.Required("saturation_threshold", default=self.config_entry.options.get(
+                "saturation_threshold", 85)): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
         })
         errors = {}
         if user_input is not None:
             try:
                 data = schema(user_input)
-            except vol.Invalid:
-                errors["scan_interval"] = "invalid_interval"
+            except vol.Invalid as err:
+                if "saturation_threshold" in err.path:
+                    errors["saturation_threshold"] = "invalid_threshold"
+                else:
+                    errors["scan_interval"] = "invalid_interval"
             else:
                 return self.async_create_entry(data=data)
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

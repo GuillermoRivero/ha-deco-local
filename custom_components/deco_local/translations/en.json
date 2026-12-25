@@ -47,6 +47,12 @@
       },
       "guest_5": {
         "name": "Guest Wi-Fi 5 GHz"
+      },
+      "blocked": {
+        "name": "Block network access"
+      },
+      "priority": {
+        "name": "High priority"
       }
     },
     "binary_sensor": {
@@ -55,6 +61,15 @@
       },
       "mesh_link": {
         "name": "Mesh link"
+      },
+      "qos": {
+        "name": "QoS"
+      },
+      "led": {
+        "name": "LED enabled"
+      },
+      "saturated": {
+        "name": "Estimated saturation"
       }
     },
     "sensor": {
@@ -108,6 +123,45 @@
       },
       "tx_5": {
         "name": "Transmit rate 5 GHz"
+      },
+      "uptime": {
+        "name": "Main router uptime"
+      },
+      "reserved": {
+        "name": "IP reservations"
+      },
+      "blocked": {
+        "name": "Blocked devices"
+      },
+      "total_up": {
+        "name": "Client upload"
+      },
+      "total_down": {
+        "name": "Client download"
+      },
+      "up_limit": {
+        "name": "QoS upload limit"
+      },
+      "down_limit": {
+        "name": "QoS download limit"
+      },
+      "up_load": {
+        "name": "Upload utilization"
+      },
+      "down_load": {
+        "name": "Download utilization"
+      },
+      "daily": {
+        "name": "Estimated daily traffic"
+      },
+      "monthly": {
+        "name": "Estimated monthly traffic"
+      },
+      "up_speed": {
+        "name": "Upload speed"
+      },
+      "down_speed": {
+        "name": "Download speed"
       }
     },
     "button": {
@@ -126,13 +180,15 @@
       "init": {
         "title": "Monitoring",
         "data": {
-          "scan_interval": "Polling interval (seconds)"
+          "scan_interval": "Polling interval (seconds)",
+          "saturation_threshold": "Saturation threshold (%)"
         },
         "description": "Enter 60 to 3600 seconds. The default is 120."
       }
     },
     "error": {
-      "invalid_interval": "Choose 60 to 3600 seconds."
+      "invalid_interval": "Choose 60 to 3600 seconds.",
+      "invalid_threshold": "Choose a value from 1 to 100%."
     }
   }
 }

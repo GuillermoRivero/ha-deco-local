@@ -100,6 +100,8 @@ def snapshot(client, data):
         except Exception:
             pass
     clients = parse_clients(inventory.get("rows", []), inventory.get("rooms", {}), speeds)
+    from .traffic import read_traffic
+    read_traffic(client, inventory, metrics, nodes, clients)
     return Snapshot(guest, metrics, nodes, clients, flags(data, "host"))
 
 
@@ -112,6 +114,7 @@ class Router:
     def run(self, target=None, monitor=False):
         from deco_local.tmp import DecoClient, busy
         from paramiko import AuthenticationException
+        from .policy import Policy, PolicyError, apply_policy
 
         client = DecoClient(local_address(self.host), self.email, self.password, timeout=6)
         try:
@@ -119,6 +122,10 @@ class Router:
                 client.connect(attempts=1)
             except busy.Busy:
                 raise Applying() from None
+            if isinstance(target, Policy):
+                apply_policy(client, target)
+                sleep(1)
+                return snapshot(client, client.get("wifi_bands_info"))
             if target == "reboot":
                 from .restart import reboot_main
                 return reboot_main(client)
@@ -127,7 +134,7 @@ class Router:
             return exchange(client, target)
         except AuthenticationException:
             raise LoginError("Authentication rejected") from None
-        except (LastBand, Applying):
+        except (LastBand, Applying, PolicyError):
             raise
         except Exception:
             raise RouterError("Cannot confirm Deco state") from None

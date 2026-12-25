@@ -9,7 +9,7 @@ from .mesh import MeshEntity, discover
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([Internet(entry)])
+    async_add_entities([Internet(entry)] + [Status(entry, key) for key in ("qos", "led", "saturated")])
     discover(entry, async_add_entities, lambda node: [
         NodeConnectivity(entry, node, metric) for metric in ("mesh_link", "internet")
     ])
@@ -46,3 +46,27 @@ class NodeConnectivity(MeshEntity, BinarySensorEntity):
         if self._attr_translation_key == "mesh_link":
             return {"connection_type": list(self.node.get("links", ()))}
         return None
+
+
+class Status(CoordinatorEntity, BinarySensorEntity):
+    _attr_has_entity_name = True
+
+    def __init__(self, entry, key):
+        super().__init__(entry.runtime_data)
+        self._attr_translation_key = key
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+        self._attr_unique_id = f"{entry.entry_id}_{key}"
+        if key == "saturated":
+            self._attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    @property
+    def available(self):
+        return super().available and self.is_on is not None
+
+    @property
+    def is_on(self):
+        return self.coordinator.data.metrics.get(self._attr_translation_key)
+
+    @property
+    def extra_state_attributes(self):
+        return self.coordinator.data.metrics.get(self._attr_translation_key + "_details")

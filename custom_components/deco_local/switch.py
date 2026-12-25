@@ -6,9 +6,14 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DOMAIN
 from .client import Change
+from .mesh import ClientEntity, discover_inventory
+from .policy import Policy
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
+    discover_inventory(entry, async_add_entities, lambda mac: [
+        ClientControl(entry, mac, key) for key in ("blocked", "priority")
+    ], clients=True)
     async_add_entities([GuestSwitch(entry)] + [
         BandSwitch(entry, network, band)
         for network in ("guest", "host") for band in (0, 1)
@@ -70,3 +75,15 @@ class BandSwitch(CoordinatorEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs):
         await self.coordinator.set_band(Change(self.network, False, self.band))
+
+
+class ClientControl(ClientEntity, SwitchEntity):
+    @property
+    def is_on(self):
+        return self.client.get(self._attr_translation_key)
+
+    async def async_turn_on(self, **kwargs):
+        await self.coordinator.set_policy(Policy(self.mac, self._attr_translation_key, True))
+
+    async def async_turn_off(self, **kwargs):
+        await self.coordinator.set_policy(Policy(self.mac, self._attr_translation_key, False))
