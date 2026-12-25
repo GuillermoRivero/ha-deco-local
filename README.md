@@ -2,7 +2,7 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.7.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.7.1 · Experimental**
 
 **English** · [Español](README.es.md)
 
@@ -37,7 +37,9 @@ Online attributes include IP, MAC, hostname, network, Deco node, band, signal (d
 
 ## Mesh nodes
 
-The existing device represents the main Deco and keeps its entities. Each satellite gets a separate device with model, hardware and firmware information and eight entities.
+The existing device represents the main Deco and keeps its entities. Each satellite gets a separate device with model, hardware and firmware information and sensors based on its reported capabilities. Custom room names are decoded for node and client displays. Home Assistant keeps existing area assignments when you move a Deco. Update the device area manually after a move.
+
+On M4R satellites that only return signal levels, the integration exposes one unitless level per active band. It skips missing dBm and link-rate sensors. Actual traffic readings remain separate. On upgrade, old unsupported sensors may be removed from the entity list once Home Assistant marks them as no longer provided.
 
 - Mesh link and Internet connectivity are reported separately. The `connection_type` attribute lists the links reported by the Deco.
 - Signal strength in dBm and receive and transmit rates in Mbit/s for 2.4 and 5 GHz. These are inter-node link rates, not live traffic or an Internet speed test.
@@ -61,6 +63,7 @@ Under **Settings → Devices & services → Deco Local → Configure**, choose a
 | Model | Hardware | Firmware | Evidence |
 | --- | --- | --- | --- |
 | Deco X55 | V3 | 1.7.5 | Guest switch tested on Home Assistant 2026.12.3. Telemetry read on a three-node X55 mesh with two wireless satellites. |
+| Deco M4R (EU) | V1 and V2 | - | Read-only satellite telemetry on an X55 mesh, including signal levels and traffic. |
 | Other models or firmware | — | — | Untested. Report results with the exact revision. |
 
 The upstream library classifies this write as unverified. Band controls send only the selected network enable flags. There is no 6 GHz control, built-in timer, QR code or custom voice command in this version.

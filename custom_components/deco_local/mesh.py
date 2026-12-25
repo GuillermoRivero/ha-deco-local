@@ -48,6 +48,8 @@ def register_devices(hass, entry):
                 label = room.replace("_", " ").title()
                 if hass.config.language.startswith("es"):
                     label = ROOMS_ES.get(room, label)
+                if n.get("custom_room"):
+                    label = room
                 parent = registered.get(n.get("parent"), registered.get("main"))
                 info = {
                     "config_entry_id": entry.entry_id,

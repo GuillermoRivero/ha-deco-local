@@ -71,7 +71,9 @@ class DecoTracker(CoordinatorEntity, ScannerEntity):
         attrs = {k: v for k, v in self.client.items() if k not in ("name", "online", "ip")}
         if room := attrs.get("deco"):
             label = room.replace("_", " ").title()
-            attrs["deco"] = ROOMS_ES.get(room, label) if self.hass.config.language.startswith("es") else label
+            if not any(n.get("custom_room") and n.get("room") == room
+                       for n in self.coordinator.data.nodes.values()):
+                attrs["deco"] = ROOMS_ES.get(room, label) if self.hass.config.language.startswith("es") else label
         return attrs
 
 

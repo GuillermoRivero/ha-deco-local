@@ -2,7 +2,7 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.7.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.7.1 · Experimental**
 
 [English](README.md) · **Español**
 
@@ -37,7 +37,9 @@ Los atributos incluyen IP, MAC, nombre, red, nodo Deco, banda, señal (dBm) y ve
 
 ## Nodos de la malla
 
-El dispositivo original representa al Deco principal y conserva sus entidades. Cada satélite aparece como un dispositivo adicional con su modelo, hardware, firmware y ocho entidades.
+El dispositivo original representa al Deco principal y conserva sus entidades. Cada satélite aparece como un dispositivo adicional con su modelo, hardware, firmware y sensores según los datos que proporciona. Los nodos y sus clientes muestran los nombres personalizados de la app Deco. Si mueves un Deco, cambia el área del dispositivo en Home Assistant, que conserva las asignaciones anteriores.
+
+En los M4R que solo informan del nivel de señal, se muestra un nivel sin unidades por banda activa. Se omiten los sensores de dBm y velocidades de enlace ausentes. El tráfico real se muestra por separado. Tras actualizar, puedes retirar los sensores antiguos sin soporte cuando Home Assistant indique que ya no se proporcionan.
 
 - Enlace de malla y acceso a Internet por separado. El atributo `connection_type` muestra los enlaces que comunica el Deco.
 - Señal en dBm y velocidades de recepción y transmisión en Mbit/s para 2,4 y 5 GHz. Son velocidades del enlace entre nodos, no del tráfico actual ni de la conexión a Internet.
@@ -61,6 +63,7 @@ En **Ajustes → Dispositivos y servicios → Deco Local → Configurar**, elige
 | Modelo | Hardware | Firmware | Pruebas |
 | --- | --- | --- | --- |
 | Deco X55 | V3 | 1.7.5 | Interruptor probado en Home Assistant 2026.12.3. Lectura en una malla de tres X55 con dos satélites inalámbricos. |
+| Deco M4R (EU) | V1 y V2 | - | Lectura como satélites de una malla X55, incluidos los niveles de señal y el tráfico. |
 | Otros modelos o versiones | — | — | Sin probar. Indica la revisión exacta al compartir resultados. |
 
 La biblioteca clasifica la escritura como experimental. Los controles de banda solo envían los indicadores de activación seleccionados. Esta versión no controla 6 GHz ni incluye temporizador, QR o frases de voz propias.

@@ -77,3 +77,48 @@ class MeshTests(unittest.TestCase):
         self.assertIn(next(iter(nodes.values()))["parent"], nodes)
         self.assertEqual(sum(call.args == ("device_list",) for call in c.get.call_args_list), 1)
         c.set.assert_not_called()
+
+
+class MixedMeshTests(unittest.TestCase):
+    def test_custom_label_and_clients(self):
+        from base64 import b64encode
+        label = "Estudio Ático TV"
+        row = dict(role="slave", device_id="a", nickname="custom",
+                   custom_nickname=b64encode(label.encode()).decode())
+        c = Mock()
+        c.get.side_effect = {"device_list": {"device_list": [row]}}.__getitem__
+        nodes, inventory = {}, {}
+        read_metrics(c, nodes, inventory)
+        self.assertEqual(next(iter(nodes.values()))["room"], label)
+        self.assertEqual(inventory["rooms"]["a"], label)
+
+    def test_no_phantom_area(self):
+        from monitor import room_name
+        for invalid in (None, "", 3, "AA=="):
+            self.assertIsNone(room_name(dict(nickname="custom", custom_nickname=invalid)))
+        self.assertEqual(room_name(dict(nickname="custom", custom_nickname="Office TV")), "Office TV")
+        self.assertEqual(room_name(dict(nickname="kitchen", custom_nickname="abc")), "kitchen")
+
+    def test_levels_only(self):
+        from monitor import link_metrics
+        row = dict(role="slave", device_id="b", signal_level={"band2_4": "3", "band5": 2})
+        node = next(iter(mesh_nodes([row]).values()))
+        self.assertEqual(link_metrics(node), {"level_2_4", "level_5"})
+        self.assertEqual(node["level_2_4"], 3)
+        self.assertEqual(node["level_5"], 2)
+
+    def test_signal_preferred(self):
+        from monitor import link_metrics
+        row = dict(role="slave", device_id="a", signal_level={"band5": 2},
+                   signal_strength={"band5": -61}, rx_rate_list={"band5": 720})
+        node = next(iter(mesh_nodes([row]).values()))
+        self.assertEqual(link_metrics(node), {"signal_5", "rx_5"})
+
+    def test_unavailable_bands(self):
+        from monitor import link_metrics
+        for value in (0, "0", -1, 2.5, None, False, "nan", "bad"):
+            row = dict(role="slave", device_id="a", signal_level={"band5": value, "band2_4": 3},
+                       connection_type=["band5"])
+            self.assertFalse(link_metrics(next(iter(mesh_nodes([row]).values()))))
+        row.update(group_status="disconnected", signal_level={"band5": 2})
+        self.assertFalse(link_metrics(next(iter(mesh_nodes([row]).values()))))

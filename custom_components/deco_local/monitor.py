@@ -1,5 +1,6 @@
 """Normalize router telemetry and mesh links from one local session."""
 
+from base64 import b64decode
 from dataclasses import dataclass, field
 from hashlib import sha256
 from math import isfinite
@@ -85,7 +86,7 @@ def read_metrics(client, mesh=None, inventory=None):
             inventory["master"] = master_id
             inventory["runtime"] = master.get("runtime")
             inventory["rooms"] = {
-                n["device_id"]: _text(n.get("nickname")) for n in nodes
+                n["device_id"]: room_name(n) for n in nodes
                 if isinstance(n, dict) and isinstance(n.get("device_id"), str)
             }
     except Exception:
@@ -134,6 +135,28 @@ def _text(value):
     return value.strip()[:100] if isinstance(value, str) and value.strip() else None
 
 
+def room_name(row):
+    """Custom room names are normally UTF-8 encoded as Base64 on TMP."""
+    nickname = _text(row.get("nickname"))
+    if not nickname or nickname.casefold() != "custom":
+        return nickname
+    raw = row.get("custom_nickname")
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    raw = raw.strip()
+    try:
+        label = b64decode(raw, validate=True).decode("utf-8").strip()
+    except ValueError:
+        label = raw
+    return _text(label) if label.isprintable() else None
+
+
+def link_metrics(node):
+    """Only expose values supported by the current firmware."""
+    return {key for key, value in node.items()
+            if key.startswith(("signal_", "level_", "rx_", "tx_")) and value is not None}
+
+
 def mesh_nodes(rows):
     """Key satellites by stable identity, independent of order, IP and room."""
     result = {}
@@ -147,7 +170,8 @@ def mesh_nodes(rows):
         if not key or key in result:
             continue
         node = result[key] = {
-            "room": _text(row.get("nickname")),
+            "room": room_name(row),
+            "custom_room": str(row.get("nickname")).casefold() == "custom",
             "model": _text(row.get("device_model")),
             "hardware": _text(row.get("hardware_ver")),
             "firmware": _text(row.get("software_ver")),
@@ -182,4 +206,9 @@ def mesh_nodes(rows):
                 values = row.get(field)
                 if isinstance(values, dict):
                     node[f"{metric}_{suffix}"] = _number(values.get(band), metric == "signal")
+            levels = row.get("signal_level")
+            if not isinstance(row.get("signal_strength"), dict) and isinstance(levels, dict):
+                level = _number(levels.get(band))
+                if level is not None and level.is_integer():
+                    node[f"level_{suffix}"] = int(level)
     return result

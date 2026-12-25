@@ -11,5 +11,5 @@
   "requirements": [
     "deco-local==1.1.0"
   ],
-  "version": "0.7.0"
+  "version": "0.7.1"
 }

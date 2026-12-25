@@ -2,11 +2,13 @@
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import PERCENTAGE, SIGNAL_STRENGTH_DECIBELS_MILLIWATT, UnitOfDataRate
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DOMAIN
-from .mesh import MeshEntity, discover, ClientEntity, discover_inventory
+from .mesh import MeshEntity, ClientEntity, discover_inventory
+from .monitor import link_metrics
 
 ICONS = {
     "connection_type": "mdi:wan",
@@ -35,10 +37,23 @@ async def async_setup_entry(hass, entry, async_add_entities):
     discover_inventory(entry, async_add_entities, lambda mac: [
         ClientRate(entry, mac, metric) for metric in ("up_speed", "down_speed")
     ], clients=True)
-    discover(entry, async_add_entities, lambda node: [
-        LinkSensor(entry, node, f"{kind}_{band}")
-        for band in ("2_4", "5") for kind in ("signal", "rx", "tx")
-    ])
+
+    coordinator = entry.runtime_data
+    known = set()
+
+    @callback
+    def discover_links():
+        if not coordinator.last_update_success:
+            return
+        supported = {(key, metric) for key, node in coordinator.data.nodes.items()
+                     if key != "main" for metric in link_metrics(node)}
+        new = supported - known
+        if new:
+            async_add_entities([LinkSensor(entry, key, metric) for key, metric in sorted(new)])
+            known.update(new)
+
+    discover_links()
+    entry.async_on_unload(coordinator.async_add_listener(discover_links))
 
 
 class RouterSensor(CoordinatorEntity, SensorEntity):
@@ -69,7 +84,10 @@ class LinkSensor(MeshEntity, SensorEntity):
 
     def __init__(self, entry, key, metric):
         super().__init__(entry, key, metric)
-        if metric.startswith("signal"):
+        if metric.startswith("level_"):
+            self._attr_icon = "mdi:wifi"
+            self._attr_state_class = None
+        elif metric.startswith("signal"):
             self._attr_device_class = SensorDeviceClass.SIGNAL_STRENGTH
             self._attr_native_unit_of_measurement = SIGNAL_STRENGTH_DECIBELS_MILLIWATT
         else:

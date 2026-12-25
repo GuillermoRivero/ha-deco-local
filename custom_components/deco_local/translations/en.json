@@ -162,6 +162,12 @@
       },
       "down_speed": {
         "name": "Download speed"
+      },
+      "level_2_4": {
+        "name": "Signal level 2.4 GHz"
+      },
+      "level_5": {
+        "name": "Signal level 5 GHz"
       }
     },
     "button": {
