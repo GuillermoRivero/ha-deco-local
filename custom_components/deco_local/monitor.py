@@ -10,8 +10,9 @@ from ipaddress import IPv4Address
 class Snapshot:
     guest: tuple[bool, bool]
     metrics: dict
-    nodes: dict = field(default_factory=dict)
+    nodes: dict = field(default_factory=dict, repr=False)
     clients: dict = field(default_factory=dict, repr=False)
+    host: tuple[bool, bool] | None = None
 
 
 def _ip(info):
@@ -149,7 +150,13 @@ def mesh_nodes(rows):
             "hardware": _text(row.get("hardware_ver")),
             "firmware": _text(row.get("software_ver")),
         }
+        node["role"] = role
+        mac = _text(row.get("mac"))
+        if mac and len(mac.replace("-", "").replace(":", "")) == 12:
+            node["mac"] = mac
+        node["ip"] = _ip({"ip_info": row})
         if role == "master":
+            node["mesh_link"] = True
             continue
         parent = _identifier(row.get("parent_device_id"))
         node["parent"] = parent if parent != key else None

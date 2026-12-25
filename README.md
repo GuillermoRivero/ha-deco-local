@@ -2,13 +2,23 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.4.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.5.0 · Experimental**
 
 **English** · [Español](README.es.md)
 
 Monitor the main router and turn guest Wi-Fi on or off on a TP-Link Deco mesh from Home Assistant. One switch controls the 2.4 and 5 GHz guest bands together. The integration checks the router's actual state after each change. It communicates with the main Deco over your LAN using [deco-local](https://github.com/ukbodypilot/deco-local) and TMP. No Alexa or cloud API is used for control.
 
 This is an independent community project, unaffiliated with TP-Link or the Home Assistant project.
+
+## Band controls and recovery
+
+The original guest switch still changes both bands together. Two additional guest switches control 2.4 and 5 GHz independently. A fresh read precedes each write. The integration checks both flags afterwards and never replays a write when the reply is lost. During the TMP apply window it waits for the local library lock to clear before connecting. A command can take several minutes.
+
+The two main network switches and **Restart main Deco** are disabled by default. Enable them individually in Home Assistant only if you have another way to reach the router. Turning off the last main band is blocked. Saving wireless settings can disconnect clients even on other bands. Restarting the gateway can interrupt the entire network. Restart sends a single request to the current master. An acknowledgement does not confirm that it has finished rebooting.
+
+Experimental controls use [WIRELESS_SET and DEVICE_LIST_REBOOT](https://github.com/averagenative/deco-local/blob/main/docs/WRITES.md). Restart relies on private transport helpers from the pinned dependency. The X55 test covered read-only discovery, the existing combined guest switch in previous versions and simulated individual writes and restarts. The new individual writes and restart have not been tested on physical hardware.
+
+Each Deco also gets a LAN presence tracker on its existing device. A reachable master can be home during an Internet outage. An explicitly disconnected satellite is away. Missing node records are unavailable.
 
 ## Client presence
 
@@ -44,7 +54,7 @@ Under **Settings → Devices & services → Deco Local → Configure**, choose a
 | Deco X55 | V3 | 1.7.5 | Guest switch tested on Home Assistant 2026.12.3. Telemetry read on a three-node X55 mesh with two wireless satellites. |
 | Other models or firmware | — | — | Untested. Report results with the exact revision. |
 
-The upstream library classifies this write as unverified. Only the guest enable flags are sent. There is no 6 GHz control, built-in timer, QR code or custom voice command in this version.
+The upstream library classifies this write as unverified. Band controls send only the selected network enable flags. There is no 6 GHz control, built-in timer, QR code or custom voice command in this version.
 
 ## Before you install
 

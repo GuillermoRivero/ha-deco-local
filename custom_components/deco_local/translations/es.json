@@ -35,6 +35,18 @@
     "switch": {
       "guest": {
         "name": "WiFi de invitados"
+      },
+      "host_2_4": {
+        "name": "WiFi principal 2,4 GHz"
+      },
+      "host_5": {
+        "name": "WiFi principal 5 GHz"
+      },
+      "guest_2_4": {
+        "name": "WiFi de invitados 2,4 GHz"
+      },
+      "guest_5": {
+        "name": "WiFi de invitados 5 GHz"
       }
     },
     "binary_sensor": {
@@ -96,6 +108,16 @@
       },
       "tx_5": {
         "name": "Transmisión 5 GHz"
+      }
+    },
+    "button": {
+      "restart_main": {
+        "name": "Reiniciar Deco principal"
+      }
+    },
+    "device_tracker": {
+      "node": {
+        "name": "Presencia del nodo"
       }
     }
   },

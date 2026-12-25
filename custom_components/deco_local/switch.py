@@ -5,10 +5,14 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DOMAIN
+from .client import Change
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([GuestSwitch(entry)])
+    async_add_entities([GuestSwitch(entry)] + [
+        BandSwitch(entry, network, band)
+        for network in ("guest", "host") for band in (0, 1)
+    ])
 
 
 class GuestSwitch(CoordinatorEntity, SwitchEntity):
@@ -37,3 +41,32 @@ class GuestSwitch(CoordinatorEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs):
         await self.coordinator.set_guest(False)
+
+
+class BandSwitch(CoordinatorEntity, SwitchEntity):
+    _attr_has_entity_name = True
+    _attr_icon = "mdi:wifi"
+
+    def __init__(self, entry, network, band):
+        super().__init__(entry.runtime_data)
+        self.network = network
+        self.band = band
+        self._attr_entity_registry_enabled_default = network == "guest"
+        self._attr_translation_key = f"{network}_{'5' if band else '2_4'}"
+        self._attr_unique_id = f"{entry.entry_id}_{self._attr_translation_key}"
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+
+    @property
+    def available(self):
+        return super().available and self.is_on is not None
+
+    @property
+    def is_on(self):
+        values = getattr(self.coordinator.data, self.network)
+        return values[self.band] if values is not None else None
+
+    async def async_turn_on(self, **kwargs):
+        await self.coordinator.set_band(Change(self.network, True, self.band))
+
+    async def async_turn_off(self, **kwargs):
+        await self.coordinator.set_band(Change(self.network, False, self.band))

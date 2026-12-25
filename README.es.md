@@ -2,13 +2,23 @@
 
 # Deco Local
 
-[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.4.0 · Experimental**
+[![Tests](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml/badge.svg)](https://github.com/GuillermoRivero/ha-deco-local/actions/workflows/tests.yml) · [MIT](LICENSE) · **0.5.0 · Experimental**
 
 [English](README.md) · **Español**
 
 Consulta el estado del router principal y enciende o apaga el WiFi de invitados de un sistema TP-Link Deco desde Home Assistant. Un solo interruptor controla las bandas de 2,4 y 5 GHz y comprueba el estado real tras cada cambio. La integración usa [deco-local](https://github.com/ukbodypilot/deco-local) y TMP para comunicarse con el Deco principal por la red local, sin Alexa ni servicios en la nube para el control.
 
 Proyecto independiente de la comunidad, sin afiliación con TP-Link ni con el proyecto Home Assistant.
+
+## Control por banda y recuperación
+
+El interruptor de invitados original sigue cambiando ambas bandas a la vez. Dos interruptores adicionales permiten gestionar 2,4 y 5 GHz por separado. La integración consulta el estado antes de escribir, comprueba ambas bandas después y evita repetir la escritura si se pierde la respuesta. Mientras el Deco aplica un cambio, espera a que la biblioteca libere el bloqueo local de TMP. La orden puede tardar varios minutos.
+
+Los dos interruptores de la red principal y **Reiniciar Deco principal** vienen deshabilitados. Actívalos individualmente en Home Assistant solo si dispones de otra vía de acceso al router. La integración impide apagar la última banda principal. Guardar cambios puede desconectar clientes de otras bandas. Reiniciar el router puede interrumpir toda la red. Se envía una única petición al Deco principal identificado en ese momento. La confirmación de recepción no garantiza que haya terminado de arrancar.
+
+Los controles experimentales usan [WIRELESS_SET y DEVICE_LIST_REBOOT](https://github.com/averagenative/deco-local/blob/main/docs/WRITES.md). El reinicio depende de funciones internas de la versión fijada de la biblioteca. En el X55 se verificaron las lecturas y, en versiones anteriores, el control conjunto de invitados. Las nuevas escrituras por banda y el reinicio solo se han probado en simulación.
+
+Cada Deco incorpora un rastreador de presencia en la red local. El principal puede estar presente aunque falle Internet. Un satélite desconectado aparece como ausente. Si falta el registro de un nodo, queda sin datos.
 
 ## Presencia de dispositivos
 
@@ -44,7 +54,7 @@ En **Ajustes → Dispositivos y servicios → Deco Local → Configurar**, elige
 | Deco X55 | V3 | 1.7.5 | Interruptor probado en Home Assistant 2026.12.3. Lectura en una malla de tres X55 con dos satélites inalámbricos. |
 | Otros modelos o versiones | — | — | Sin probar. Indica la revisión exacta al compartir resultados. |
 
-La biblioteca clasifica la escritura como experimental. Solo se envían los indicadores de activación de invitados. Esta versión no controla 6 GHz ni incluye temporizador, QR o frases de voz propias.
+La biblioteca clasifica la escritura como experimental. Los controles de banda solo envían los indicadores de activación seleccionados. Esta versión no controla 6 GHz ni incluye temporizador, QR o frases de voz propias.
 
 ## Antes de instalar
 

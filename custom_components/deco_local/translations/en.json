@@ -35,6 +35,18 @@
     "switch": {
       "guest": {
         "name": "Guest Wi-Fi"
+      },
+      "host_2_4": {
+        "name": "Main Wi-Fi 2.4 GHz"
+      },
+      "host_5": {
+        "name": "Main Wi-Fi 5 GHz"
+      },
+      "guest_2_4": {
+        "name": "Guest Wi-Fi 2.4 GHz"
+      },
+      "guest_5": {
+        "name": "Guest Wi-Fi 5 GHz"
       }
     },
     "binary_sensor": {
@@ -96,6 +108,16 @@
       },
       "tx_5": {
         "name": "Transmit rate 5 GHz"
+      }
+    },
+    "button": {
+      "restart_main": {
+        "name": "Restart main Deco"
+      }
+    },
+    "device_tracker": {
+      "node": {
+        "name": "Node presence"
       }
     }
   },

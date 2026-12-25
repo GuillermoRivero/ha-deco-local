@@ -1,4 +1,4 @@
-"""Blocking TMP operations. Only guest.enable is writable."""
+"""Local TMP adapter. No configuration or credentials in exceptions."""
 
 from dataclasses import dataclass, field
 from ipaddress import IPv4Address, IPv4Network
@@ -9,11 +9,19 @@ LAN = tuple(map(IPv4Network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
 
 
 class RouterError(Exception):
-    """No credentials or raw router responses in errors."""
+    """Connection or readback failed."""
 
 
 class LoginError(RouterError):
     """Authentication rejected."""
+
+
+class Applying(RouterError):
+    """The library refused to connect before any command was sent."""
+
+
+class LastBand(RouterError):
+    """Leave a main network available."""
 
 
 def local_address(host):
@@ -23,35 +31,76 @@ def local_address(host):
     return str(address)
 
 
-def read_bands(client):
-    data = client.get("wifi_bands_info")
-    values = tuple(data[b]["guest"]["enable"] for b in BANDS)
-    if any(type(value) is not bool for value in values):
-        raise RouterError("Invalid guest state")
-    return values
+def flags(data, network):
+    try:
+        values = tuple(data[b][network]["enable"] for b in BANDS)
+    except (KeyError, TypeError):
+        return None
+    return values if all(type(v) is bool for v in values) else None
 
 
-def exchange(client, target=None):
-    """Read before changing anything and verify over the same session."""
-    before = read_bands(client)
+@dataclass(frozen=True)
+class Change:
+    network: str
+    enable: bool
+    band: int | None = None
+
+    def desired(self, before):
+        if self.network not in ("guest", "host") or type(self.enable) is not bool:
+            raise ValueError("Invalid change")
+        if self.band is None and self.network == "guest":
+            return (self.enable, self.enable)
+        if type(self.band) is not int or self.band not in (0, 1):
+            raise ValueError("Select exactly one band")
+        after = list(before)
+        after[self.band] = self.enable
+        if self.network == "host" and not any(after):
+            raise LastBand()
+        return tuple(after)
+
+
+def exchange(client, target=None, data=None):
+    """Read both flags before writing. Never repeat an unconfirmed write."""
+    if data is None:
+        data = client.get("wifi_bands_info")
+    change = target if isinstance(target, Change) else Change("guest", target)
+    before = flags(data, change.network)
+    if before is None:
+        raise RouterError("Invalid band state")
     if target is None:
         return before
-    if type(target) is not bool:
-        raise ValueError("Expected a boolean")
-    if before == (target, target):
+    expected = change.desired(before)
+    if before == expected:
         return before
-    client.set(
-        "guest_network_set",
-        {band: {"guest": {"enable": target}} for band in BANDS},
-        confirm=True,
-        allow_unverified=True,  # Only this operation was tested on the X55 V3.
-    )
+    # In deco-local 1.1.0 guest_network_set maps to TMP WIRELESS_SET (0x4008).
+    # Send only enable flags. Never echo SSIDs, passwords or radio settings.
+    payload = {
+        band: {change.network: {"enable": expected[i]}}
+        for i, band in enumerate(BANDS) if change.band is None or i == change.band
+    }
+    client.set("guest_network_set", payload, confirm=True, allow_unverified=True)
     for _ in range(3):
         sleep(1)
-        after = read_bands(client)
-        if after == (target, target):
-            return after
-    raise RouterError("Guest state not confirmed")
+        if flags(client.get("wifi_bands_info"), change.network) == expected:
+            return expected
+    raise RouterError("Band state not confirmed")
+
+
+def snapshot(client, data):
+    from .clients import parse_clients
+    from .monitor import Snapshot, read_metrics
+
+    guest = exchange(client, data=data)
+    nodes, inventory = {}, {}
+    metrics = read_metrics(client, nodes, inventory)
+    speeds = []
+    if inventory.get("rows"):
+        try:
+            speeds = client.get("client_list_speed")["client_list_speed"]
+        except Exception:
+            pass
+    clients = parse_clients(inventory.get("rows", []), inventory.get("rooms", {}), speeds)
+    return Snapshot(guest, metrics, nodes, clients, flags(data, "host"))
 
 
 @dataclass(frozen=True)
@@ -61,34 +110,26 @@ class Router:
     password: str = field(repr=False)
 
     def run(self, target=None, monitor=False):
-        from deco_local.tmp import DecoClient
+        from deco_local.tmp import DecoClient, busy
         from paramiko import AuthenticationException
 
         client = DecoClient(local_address(self.host), self.email, self.password, timeout=6)
         try:
-            client.connect(attempts=1)
-            guest = exchange(client, target)
+            try:
+                client.connect(attempts=1)
+            except busy.Busy:
+                raise Applying() from None
+            if target == "reboot":
+                from .restart import reboot_main
+                return reboot_main(client)
             if monitor:
-                from .monitor import Snapshot, read_metrics
-
-                nodes = {}
-                from .clients import parse_clients
-
-                inventory = {}
-                metrics = read_metrics(client, nodes, inventory)
-                speeds = []
-                if inventory.get("rows"):
-                    try:
-                        speeds = client.get("client_list_speed")["client_list_speed"]
-                    except Exception:
-                        # Some firmware lacks the optional traffic endpoint.
-                        pass
-                clients = parse_clients(inventory.get("rows", []), inventory.get("rooms", {}), speeds)
-                return Snapshot(guest, metrics, nodes, clients)
-            return guest
+                return snapshot(client, client.get("wifi_bands_info"))
+            return exchange(client, target)
         except AuthenticationException:
             raise LoginError("Authentication rejected") from None
+        except (LastBand, Applying):
+            raise
         except Exception:
-            raise RouterError("Cannot confirm guest state") from None
+            raise RouterError("Cannot confirm Deco state") from None
         finally:
             client.close()
